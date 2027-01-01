@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JustMatriks - Hanya Kalkulator Matriks</title>
+
+  <!-- CSS mengatur warna, tata letak, dan tampilan seluruh halaman. -->
+  <style>
+    /* Variabel warna agar tema halaman mudah diubah dari satu tempat. */
+    :root {
+      --paper: #f2efe6;
+      --surface: #fffdf7;
+      --ink: #202820;
+      --muted: #697166;
+      --line: #d8d4c8;
+      --accent: #b34d32;
+      --green: #315344;
+    }
+
+    /* Menghitung padding dan border sebagai bagian dari ukuran elemen. */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Gaya dasar halaman. */
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* Membatasi lebar konten dan membuatnya berada di tengah halaman. */
+    .container {
+      width: min(1000px, 90%);
+      margin: 54px auto 28px;
+    }
+
+    /* Bagian judul menggunakan dua kolom pada layar besar. */
+    .header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(190px, 270px);
+      gap: 30px;
+      align-items: end;
+      padding: 8px 0 27px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(42px, 7vw, 68px);
+      font-weight: normal;
+      letter-spacing: -3px;
+      line-height: 1;
+    }
+
+    .header p:not(.eyebrow) {
+      max-width: 270px;
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      margin-top: 28px;
+      padding: 25px 0 10px;
+    }
+
+    /* Tombol untuk memilih jenis perhitungan matriks. */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Gaya umum tombol. */
+    button {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover {
+      border-color: var(--green);
+      background: #e7e9df;
+    }
+
+    .tabs button.active,
+    button.primary {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fffdf7;
+    }
+
+    /* Mengatur posisi input jumlah baris dan kolom. */
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 23px 0 17px;
+    }
+
+    .field-row label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .3px;
+    }
+
+    .field-row input {
+      display: block;
+      width: 94px;
+      margin-top: 6px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Menyusun input elemen matriks dalam bentuk grid. */
+    .matrix {
+      display: grid;
+      gap: 7px;
+      width: max-content;
+      max-width: 100%;
+      margin: 17px 0;
+      overflow-x: auto;
+    }
+
+    .matrix input {
+      width: 70px;
+      padding: 10px 5px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      text-align: center;
+    }
+
+    .matrix input:focus,
+    .field-row input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Mengatur posisi tombol Hitung, Isi contoh, dan Bersihkan. */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* Area untuk menampilkan hasil perhitungan atau pesan kesalahan. */
+    .result {
+      min-height: 72px;
+      margin-top: 26px;
+      padding: 18px 0;
+      border-top: 1px solid var(--ink);
+      overflow-x: auto;
+    }
+
+    .result h3,
+    .result h4 {
+      margin: 0 0 12px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: normal;
+    }
+
+    .result h3 {
+      font-size: 22px;
+    }
+
+    .result h4 {
+      margin-top: 22px;
+      font-size: 17px;
+    }
+
+    .result table {
+      border-collapse: collapse;
+    }
+
+    .result td {
+      min-width: 46px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .error {
+      color: #a33e2b;
+      font-weight: bold;
+    }
+
+    .success {
+      color: var(--green);
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding: 15px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Menyesuaikan tata letak agar nyaman digunakan pada layar kecil. */
+    @media (max-width: 650px) {
+      .container {
+        width: 92%;
+        margin-top: 28px;
+      }
+
+      .header {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .header p:not(.eyebrow) {
+        max-width: 420px;
+      }
+
+      .panel {
+        padding-top: 18px;
+      }
+
+      .tabs button {
+        flex: 1 1 42%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Konten utama aplikasi. -->
+  <main class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">140810250004 --- Justin Jeremy Asta</p>
+        <h1>JustMatriks</h1>
+      </div>
+
+      <p>
+        JustMatriks, mampu menghitung bentuk MEBT, Determinan,
+        Invers, serta Solusi Sistem Persamaan
+      </p>
+    </header>
+
+    <section class="panel">
+      <!-- Pengguna dapat berpindah di antara empat fitur utama. -->
+      <div class="tabs" id="tabs">
+        <button class="active" data-mode="MEBT">MEBT</button>
+        <button data-mode="det">Determinan</button>
+        <button data-mode="inv">Invers Matriks</button>
+        <button data-mode="solve">Sistem Persamaan</button>
+      </div>
+
+      <!-- Pengaturan ukuran matriks yang akan dimasukkan. -->
+      <div class="field-row">
+        <label>
+          Jumlah baris
+          <input id="rows" type="number" min="1" max="5" value="3">
+        </label>
+
+        <label>
+          Jumlah kolom
+          <input id="cols" type="number" min="1" max="6" value="3">
+        </label>
+      </div>
+
+      <p class="hint" id="hint">
+        Masukkan elemen matriks A. Gunakan bilangan bulat atau desimal.
+      </p>
+
+      <!-- Input matriks dibuat secara dinamis menggunakan JavaScript. -->
+      <div class="matrix" id="matrix"></div>
+
+      <!-- Tombol untuk menjalankan perhitungan dan mengelola input. -->
+      <div class="actions">
+        <button class="primary" id="run">Hitung</button>
+        <button id="example">Isi contoh</button>
+        <button id="clear">Bersihkan</button>
+      </div>
+
+      <!-- Hasil perhitungan ditampilkan pada bagian ini. -->
+      <div class="result" id="result">
+        <span class="hint">Tampilan Hasil Perhitungan.......</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      JustMatriks by Justin Jeremy Asta - 2026
+    </footer>
+  </main>
+
+  <script>
+    const TOLERANSI = 1e-10;
+    let mode = 'MEBT';
+
+    const ambilElemen = id => document.getElementById(id);
+
+    const contohMatriks = {
+      MEBT: [[1, 2, 1], [2, 4, 0], [1, 2, 1]],
+      det: [[2, 1, 3], [1, 0, 2], [4, 1, 8]],
+      inv: [[2, 1], [5, 3]],
+      solve: [[1, 1, 1, 6], [2, 1, -1, 1], [1, -1, 2, 5]]
+    };
+
+    function aturUkuran() {
+      let jumlahBaris = Number(ambilElemen('rows').value);
+      let jumlahKolom = Number(ambilElemen('cols').value);
+
+      jumlahBaris = Math.max(1, Math.min(5, jumlahBaris));
+      jumlahKolom = Math.max(1, Math.min(6, jumlahKolom));
+
+      if (mode === 'det' || mode === 'inv') {
+        jumlahKolom = jumlahBaris;
+      }
+
+      if (mode === 'solve') {
+        jumlahBaris = Math.min(4, jumlahBaris);
+        jumlahKolom = Math.max(2, jumlahKolom);
+      }
+
+      ambilElemen('rows').value = jumlahBaris;
+      ambilElemen('cols').value = jumlahKolom;
+
+      return [jumlahBaris, jumlahKolom];
+    }
+
+    function buatMatriks(data = []) {
+      const [jumlahBaris, jumlahKolom] = aturUkuran();
+      const tempatMatriks = ambilElemen('matrix');
+
+      tempatMatriks.innerHTML = '';
+      tempatMatriks.style.gridTemplateColumns = `repeat(${jumlahKolom}, 70px)`;
+
+      for (let indeksBaris = 0; indeksBaris < jumlahBaris; indeksBaris++) {
+        for (let indeksKolom = 0; indeksKolom < jumlahKolom; indeksKolom++) {
+          const input = document.createElement('input');
+
+          input.type = 'number';
+          input.step = 'any';
+          input.value = data[indeksBaris]?.[indeksKolom] ?? 0;
+          input.dataset.baris = indeksBaris;
+          input.dataset.kolom = indeksKolom;
+          input.setAttribute('aria-label', `Baris ${indeksBaris + 1}, kolom ${indeksKolom + 1}`);
+
+          tempatMatriks.appendChild(input);
+        }
+      }
+    }
+
+    function bacaMatriks() {
+      const [jumlahBaris, jumlahKolom] = aturUkuran();
+      const matriks = Array.from({ length: jumlahBaris }, () => Array(jumlahKolom).fill(0));
+
+      ambilElemen('matrix').querySelectorAll('input').forEach(input => {
+        matriks[Number(input.dataset.baris)][Number(input.dataset.kolom)] =
+          input.value === '' ? NaN : Number(input.value);
+      });
+
+      return matriks;
+    }
+
+    // Bilangan yang sangat kecil (sisa pembulatan komputer) dianggap nol.
+    function rapikanAngka(angka) {
+      return Math.abs(angka) < TOLERANSI ? 0 : angka;
+    }
+
+    function formatAngka(angka) {
+      return Number(rapikanAngka(angka).toFixed(6));
+    }
+
+    /*
+      ALGORITMA MEBT (Eliminasi Gauss-Jordan)
+      Untuk setiap kolom, dari kiri ke kanan:
+      1. Pilih pivot: elemen dengan nilai mutlak terbesar pada baris yang belum dipakai.
+      2. Jika pivot bernilai nol, kolom itu tidak punya 1 utama, lanjut ke kolom berikutnya.
+      3. OBE 1: tukar baris pivot ke posisi yang seharusnya.
+      4. OBE 2: bagi baris pivot dengan nilai pivot agar menjadi 1 utama.
+      5. OBE 3: kurangi baris lain dengan kelipatan baris pivot agar
+        elemen di atas dan di bawah 1 utama menjadi nol.
+    */
+    function MEBT(matriks) {
+      const hasil = matriks.map(baris => [...baris]);
+      const jumlahBaris = hasil.length;
+      const jumlahKolom = hasil[0].length;
+      let barisPivot = 0;
+
+      for (let kolom = 0; kolom < jumlahKolom && barisPivot < jumlahBaris; kolom++) {
+        let barisTerpilih = barisPivot;
+
+        for (let indeksBaris = barisPivot + 1; indeksBaris < jumlahBaris; indeksBaris++) {
+          if (Math.abs(hasil[indeksBaris][kolom]) > Math.abs(hasil[barisTerpilih][kolom])) {
+            barisTerpilih = indeksBaris;
+          }
+        }
+
+        if (Math.abs(hasil[barisTerpilih][kolom]) < TOLERANSI) continue;
+
+        [hasil[barisPivot], hasil[barisTerpilih]] = [hasil[barisTerpilih], hasil[barisPivot]];
+
+        const nilaiPivot = hasil[barisPivot][kolom];
+
+        for (let indeksKolom = 0; indeksKolom < jumlahKolom; indeksKolom++) {
+          hasil[barisPivot][indeksKolom] /= nilaiPivot;
+        }
+
+        for (let indeksBaris = 0; indeksBaris < jumlahBaris; indeksBaris++) {
+          if (indeksBaris === barisPivot) continue;
+
+          const pengali = hasil[indeksBaris][kolom];
+
+          for (let indeksKolom = 0; indeksKolom < jumlahKolom; indeksKolom++) {
+            hasil[indeksBaris][indeksKolom] -= pengali * hasil[barisPivot][indeksKolom];
+          }
+        }
+
+        barisPivot++;
+      }
+
+      return hasil.map(baris => baris.map(rapikanAngka));
+    }
+
+    /*
+      ALGORITMA DETERMINAN (Reduksi ke segitiga atas)
+      1. Nolkan semua elemen di bawah diagonal utama.
+      2. Setiap pertukaran baris mengubah tanda determinan.
+      3. Menambahkan kelipatan suatu baris ke baris lain tidak mengubah determinan.
+      4. det(A) = tanda x hasil kali elemen diagonal.
+    */
+    function determinan(matriks) {
+      const hasil = matriks.map(baris => [...baris]);
+      const ukuran = hasil.length;
+      let tanda = 1;
+      let hasilKaliDiagonal = 1;
+
+      for (let kolom = 0; kolom < ukuran; kolom++) {
+        let barisPivot = kolom;
+
+        for (let indeksBaris = kolom + 1; indeksBaris < ukuran; indeksBaris++) {
+          if (Math.abs(hasil[indeksBaris][kolom]) > Math.abs(hasil[barisPivot][kolom])) {
+            barisPivot = indeksBaris;
+          }
+        }
+
+        if (Math.abs(hasil[barisPivot][kolom]) < TOLERANSI) return 0;
+
+        if (barisPivot !== kolom) {
+          [hasil[kolom], hasil[barisPivot]] = [hasil[barisPivot], hasil[kolom]];
+          tanda *= -1;
+        }
+
+        const pivot = hasil[kolom][kolom];
+        hasilKaliDiagonal *= pivot;
+
+        for (let indeksBaris = kolom + 1; indeksBaris < ukuran; indeksBaris++) {
+          const pengali = hasil[indeksBaris][kolom] / pivot;
+
+          for (let indeksKolom = kolom; indeksKolom < ukuran; indeksKolom++) {
+            hasil[indeksBaris][indeksKolom] -= pengali * hasil[kolom][indeksKolom];
+          }
+        }
+      }
+
+      return rapikanAngka(tanda * hasilKaliDiagonal);
+    }
+
+    /*
+      ALGORITMA INVERS
+      1. Jika det(A) = 0, matriks tidak memiliki invers.
+      2. Bentuk matriks gabungan [A | I].
+      3. Reduksi dengan MEBT sampai menjadi [I | A^-1].
+      4. Ambil bagian kanan sebagai invers.
+    */
+    function invers(matriks) {
+      const ukuran = matriks.length;
+
+      if (determinan(matriks) === 0) return null;
+
+      const gabungan = matriks.map((baris, indeksBaris) => {
+        const identitas = Array.from(
+          { length: ukuran },
+          (_, indeksKolom) => indeksBaris === indeksKolom ? 1 : 0
+        );
+        return baris.concat(identitas);
+      });
+
+      return MEBT(gabungan).map(baris => baris.slice(ukuran));
+    }
+
+    // Menyusun teks seperti "5 − 2t" dari konstanta dan suku-suku parameter.
+    function susunPersamaan(konstanta, daftarSuku) {
+      let persamaan = formatAngka(konstanta) === 0 ? '' : `${formatAngka(konstanta)}`;
+
+      daftarSuku.forEach(({ koefisien, parameter }) => {
+        if (formatAngka(koefisien) === 0) return;
+
+        const nilaiMutlak = formatAngka(Math.abs(koefisien));
+        const suku = (nilaiMutlak === 1 ? '' : nilaiMutlak) + parameter;
+
+        if (persamaan === '') {
+          persamaan = (koefisien < 0 ? '−' : '') + suku;
+        } else {
+          persamaan += (koefisien < 0 ? ' − ' : ' + ') + suku;
+        }
+      });
+
+      return persamaan || '0';
+    }
+
+    /*
+      ALGORITMA SOLUSI PARAMETRIK (solusi tak hingga)
+      1. Variabel utama: variabel yang kolomnya memiliki 1 utama.
+      2. Variabel bebas: variabel yang kolomnya tidak memiliki 1 utama.
+      3. Setiap variabel bebas dimisalkan sebagai parameter (r, s, t, dst).
+      4. Dari setiap baris MEBT, pindahkan suku variabel bebas ke ruas kanan:
+        variabel utama = konstanta - (koefisien x parameter)
+    */
+    function susunSolusiParametrik(hasilMEBT, kolomPivot, jumlahVariabel) {
+      const variabelBebas = [];
+
+      for (let kolom = 0; kolom < jumlahVariabel; kolom++) {
+        if (!kolomPivot.includes(kolom)) variabelBebas.push(kolom);
+      }
+
+      const namaParameter = ['p', 'q', 'r', 's', 't'].slice(-variabelBebas.length);
+      const solusi = [];
+
+      for (let kolom = 0; kolom < jumlahVariabel; kolom++) {
+        const urutanBebas = variabelBebas.indexOf(kolom);
+
+        if (urutanBebas !== -1) {
+          solusi.push(`${namaParameter[urutanBebas]} (variabel bebas)`);
+          continue;
+        }
+
+        const barisUtama = hasilMEBT[kolomPivot.indexOf(kolom)];
+        const daftarSuku = variabelBebas.map((kolomBebas, urutan) => ({
+          koefisien: -barisUtama[kolomBebas],
+          parameter: namaParameter[urutan]
+        }));
+
+        solusi.push(susunPersamaan(barisUtama[jumlahVariabel], daftarSuku));
+      }
+
+      return solusi;
+    }
+
+    /*
+      ALGORITMA SISTEM PERSAMAAN LINEAR
+      1. Reduksi matriks augmented [A | b] ke bentuk MEBT.
+      2. Jika ada baris [0 0 ... 0 | c] dengan c bukan nol, tidak ada solusi.
+      3. Jika banyak 1 utama = banyak variabel, solusi tunggal.
+      4. Jika banyak 1 utama < banyak variabel, solusi tak hingga.
+    */
+    function selesaikanSPL(matriks) {
+      const jumlahVariabel = matriks[0].length - 1;
+      const hasilMEBT = MEBT(matriks);
+      const kolomPivot = [];
+
+      for (const baris of hasilMEBT) {
+        const pivot = baris.slice(0, jumlahVariabel).findIndex(nilai => nilai !== 0);
+
+        if (pivot !== -1) {
+          kolomPivot.push(pivot);
+        } else if (baris[jumlahVariabel] !== 0) {
+          return { jenis: 'tidak-ada', MEBT: hasilMEBT };
+        }
+      }
+
+      if (kolomPivot.length === jumlahVariabel) {
+        const solusi = hasilMEBT
+          .slice(0, jumlahVariabel)
+          .map(baris => formatAngka(baris[jumlahVariabel]));
+
+        return { jenis: 'tunggal', solusi, MEBT: hasilMEBT };
+      }
+
+      const solusi = susunSolusiParametrik(hasilMEBT, kolomPivot, jumlahVariabel);
+      return { jenis: 'banyak', solusi, MEBT: hasilMEBT };
+    }
+
+    function tampilkanMatriks(matriks) {
+      const isiTabel = matriks.map(baris => {
+        const isiBaris = baris.map(nilai => `<td>${formatAngka(nilai)}</td>`).join('');
+        return `<tr>${isiBaris}</tr>`;
+      }).join('');
+
+      return `<table>${isiTabel}</table>`;
+    }
+
+    function tampilkanError(pesan) {
+      ambilElemen('result').innerHTML = `<p class="error">${pesan}</p>`;
+    }
+
+    function hitung() {
+      const matriks = bacaMatriks();
+      const tempatHasil = ambilElemen('result');
+
+      if (matriks.some(baris => baris.some(Number.isNaN))) {
+        tampilkanError('Masukkan angka yang valid pada semua bagian matriks.');
+        return;
+      }
+
+      if (mode === 'MEBT') {
+        tempatHasil.innerHTML =
+          '<h3>Matriks Eselon Baris Tereduksi (MEBT)</h3>' + tampilkanMatriks(MEBT(matriks));
+      }
+
+      if (mode === 'det') {
+        tempatHasil.innerHTML =
+          `<h3>Determinan</h3><p>det(A) = <b>${formatAngka(determinan(matriks))}</b></p>`;
+      }
+
+      if (mode === 'inv') {
+        const hasilInvers = invers(matriks);
+
+        if (hasilInvers === null) {
+          tampilkanError('Matriks tidak memiliki invers karena determinannya sama dengan nol.');
+        } else {
+          tempatHasil.innerHTML = '<h3>Matriks Invers A⁻¹</h3>' + tampilkanMatriks(hasilInvers);
+        }
+      }
+
+      if (mode === 'solve') {
+        const hasilSPL = selesaikanSPL(matriks);
+        let tampilan = '<h3>Hasil Sistem Persamaan Linear</h3>';
+
+        if (hasilSPL.jenis === 'tidak-ada') {
+          tampilan += '<p class="error">Sistem tidak memiliki solusi.</p>';
+        } else {
+          tampilan += hasilSPL.jenis === 'tunggal'
+            ? '<p class="success">Sistem memiliki solusi tunggal.</p>'
+            : '<p class="success">Sistem memiliki tak hingga banyak solusi, dengan parameter berupa sembarang bilangan real.</p>';
+
+          hasilSPL.solusi.forEach((nilai, indeks) => {
+            tampilan += `<p>x${indeks + 1} = <b>${nilai}</b></p>`;
+          });
+        }
+
+        tampilan += '<h4>Matriks augmented setelah reduksi</h4>';
+        tempatHasil.innerHTML = tampilan + tampilkanMatriks(hasilSPL.MEBT);
+      }
+    }
+
+    function kosongkanHasil() {
+      ambilElemen('result').innerHTML =
+        '<span class="hint">Hasil perhitungan akan ditampilkan di sini.</span>';
+    }
+
+    ambilElemen('tabs').addEventListener('click', event => {
+      const tombol = event.target.closest('button[data-mode]');
+      if (!tombol) return;
+
+      mode = tombol.dataset.mode;
+
+      document.querySelectorAll('.tabs button').forEach(item => {
+        item.classList.toggle('active', item === tombol);
+      });
+
+      ambilElemen('rows').value = 3;
+      ambilElemen('cols').value = mode === 'solve' ? 4 : 3;
+      ambilElemen('hint').textContent = mode === 'solve'
+        ? 'Masukkan matriks augmented. Kolom terakhir berisi konstanta. Maksimal 4 persamaan dan 5 variabel.'
+        : 'Masukkan elemen matriks A. Gunakan bilangan bulat atau desimal.';
+
+      buatMatriks();
+      kosongkanHasil();
+    });
+
+    ambilElemen('rows').addEventListener('change', () => buatMatriks());
+    ambilElemen('cols').addEventListener('change', () => buatMatriks());
+    ambilElemen('run').addEventListener('click', hitung);
+
+    ambilElemen('example').addEventListener('click', () => {
+      const data = contohMatriks[mode];
+
+      ambilElemen('rows').value = data.length;
+      ambilElemen('cols').value = data[0].length;
+      buatMatriks(data);
+    });
+
+    ambilElemen('clear').addEventListener('click', () => {
+      buatMatriks();
+      kosongkanHasil();
+    });
+
+    buatMatriks(contohMatriks.MEBT);
+</script>
+</body>
+</html>
